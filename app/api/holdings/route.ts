@@ -1,28 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { fetchHoldings } from "@/lib/sheets";
-import { checkApiKey } from "@/lib/apiKey";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function GET(req: NextRequest) {
-  const denied = checkApiKey(req);
-  if (denied) return denied;
-
+export async function GET() {
   try {
     const holdings = await fetchHoldings();
     return NextResponse.json({
       fetchedAt: new Date().toISOString(),
-      count: holdings.length,
-      holdings: holdings.map((h) => ({
-        isin: h.isin,
-        description: h.description,
-        lastTransactionDate: h.lastTransactionDate,
-        quantity: h.quantity,
-      })),
+      holdings,
     });
-  } catch {
-    // Don't leak internal error details to outside callers.
-    return NextResponse.json({ error: "Data temporarily unavailable." }, { status: 502 });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
