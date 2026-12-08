@@ -12,7 +12,7 @@ import { SESSION_COOKIE, isAuthConfigured, safeEqual, sessionToken } from "@/lib
  * to /api/login to exchange those same credentials for the cookie. (This
  * replaces the old Basic Auth prompt — same credentials, real sign-in form.)
  */
-const PUBLIC_PATHS = ["/login", "/api/login", "/api/logout"];
+const PUBLIC_PATHS = ["/login", "/api/login", "/api/logout", "/api/v1"];
 
 export async function middleware(req: NextRequest) {
   if (!isAuthConfigured()) {
@@ -47,3 +47,4 @@ export const config = {
   // Guard everything except Next's own static asset paths.
   matcher: "/((?!_next/static|_next/image|favicon.ico).*)",
 };
+
